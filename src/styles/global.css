@@ -1,0 +1,72 @@
+:root {
+	/* Tinta sumi y papel washi */
+	--ink: #0b0b0a;
+	--blood: #9c1512;
+	--night: #070705; /* negro de la lámina del demonio */
+	--paper: #d9d7ce;
+	--paper-fibre: #f1efe8;
+
+	--font-body: var(--font-mincho), 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
+	--gutter: clamp(1.25rem, 5vw, 5rem);
+
+	/* Grano de papel, reutilizable en cualquier sección clara */
+	--paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .7' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .08 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--font-body);
+	font-size: 1.125rem;
+	line-height: 1.65;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
+
+/* Textos con máquina de escribir (scripts/typewriter.ts) */
+.motion [data-type]:not([data-composed]) {
+	opacity: 0; /* evita que se vean un instante antes de escribirse */
+}
+
+.word {
+	white-space: nowrap;
+}
+
+.char {
+	opacity: 0;
+}
+
+.char.on {
+	opacity: 1;
+}
+
+.char.now {
+	box-shadow: 0.09em 0 0 currentColor;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+::selection {
+	background: var(--ink);
+	color: var(--paper);
+}

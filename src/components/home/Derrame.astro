@@ -1,0 +1,66 @@
+---
+/*
+ * Transición: llueve tinta y sangre sobre la escena anterior hasta taparla y,
+ * al escurrirse, descubre la sección que reciba en el slot.
+ * Va justo después de Rasgadura y se solapa con el final de su recorrido.
+ */
+---
+
+<div class="spill" data-spill>
+	<canvas class="ink" data-spill-ink aria-hidden="true"></canvas>
+	<div class="next">
+		<slot />
+	</div>
+	<div class="runway"></div>
+</div>
+
+<style>
+	.spill {
+		position: relative;
+		z-index: 2;
+	}
+
+	.ink,
+	.runway {
+		display: none;
+	}
+
+	/* 150svh: lo que falta de Rasgadura cuando la pantalla ya está cubierta */
+	.spill[data-live] {
+		margin-top: -150svh;
+		pointer-events: none;
+	}
+
+	.spill[data-live] .ink {
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 1;
+		width: 100%;
+		height: 100svh;
+		pointer-events: none;
+	}
+
+	.spill[data-live] .next {
+		position: sticky;
+		top: 0;
+		visibility: hidden;
+	}
+
+	.spill[data-live][data-revealed] .next {
+		visibility: visible;
+		pointer-events: auto;
+	}
+
+	.spill[data-live] .runway {
+		display: block;
+		height: 95svh;
+	}
+</style>
+
+<script>
+	import { startSpill } from '../../scripts/spill';
+
+	const spill = document.querySelector<HTMLElement>('[data-spill]');
+	if (spill && !matchMedia('(prefers-reduced-motion: reduce)').matches) startSpill(spill);
+</script>

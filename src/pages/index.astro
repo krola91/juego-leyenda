@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import Preludio from '../components/home/Preludio.astro';
+import Rasgadura from '../components/home/Rasgadura.astro';
+import Leyenda from '../components/home/Leyenda.astro';
+import Derrame from '../components/home/Derrame.astro';
+import Ahorcado from '../components/home/Ahorcado.astro';
+---
+
+<Base
+	title="Agua negra"
+	description="Una revista de papel y tinta: relatos, ensayo e ilustración."
+>
+	<main>
+		<Hero />
+		<Rasgadura>
+			<Preludio />
+			<Leyenda slot="after" />
+		</Rasgadura>
+		<Derrame>
+			<Ahorcado />
+		</Derrame>
+	</main>
+</Base>

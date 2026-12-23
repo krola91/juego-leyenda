@@ -1,0 +1,455 @@
+---
+import { Image } from 'astro:assets';
+import gallows from '../../assets/images/Gemini_Generated_Image_13f78c0ff12f410b.png';
+import body from '../../assets/images/ahorcado/cuerpo.png';
+import leg1 from '../../assets/images/ahorcado/pierna-1.png';
+import leg2 from '../../assets/images/ahorcado/pierna-2.png';
+import arm1 from '../../assets/images/ahorcado/brazo-1.png';
+import arm2 from '../../assets/images/ahorcado/brazo-2.png';
+import head from '../../assets/images/ahorcado/cabeza.png';
+
+const words = [
+	{ word: 'katana', hint: 'Hoja curva y un solo filo. El samurái creía que dentro dormía su alma.' },
+	{ word: 'máscara', hint: 'El demonio lleva una. Tú también, cada vez que dices que estás bien.' },
+	{ word: 'reflejo', hint: 'Te mira desde el agua. Si un día tarda en imitarte, no te acerques más.' },
+	{ word: 'kimono', hint: 'El lado izquierdo se cruza sobre el derecho. Al revés, solo se viste a los muertos.' },
+	{ word: 'sombra', hint: 'Camina pegada a tus pies. A oscuras no se va: se junta con las demás.' },
+	{ word: 'demonio', hint: 'Tiene cuernos, los ojos rojos y toda la noche para jugar contigo.' },
+	{ word: 'cuervo', hint: 'Pájaro negro que nunca olvida una cara. Si grazna en tu tejado, cuenta a los de casa.' },
+	{ word: 'pesadilla', hint: 'Solo existe mientras duermes. Lo peor es abrir los ojos y que continúe.' },
+	{ word: 'fantasma', hint: 'Murió hace tiempo, pero nadie se lo ha dicho. Por eso sigue andando por la casa.' },
+	{ word: 'sangre', hint: 'Es roja, la llevas dentro y solo la ves cuando algo va mal.' },
+];
+
+const alphabet = [...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'];
+
+/* Orden en que aparecen con cada fallo; el 1 es la horca. La cabeza va aparte, sobre la soga. */
+const limbs = [
+	{ name: 'body', src: body, step: 2 },
+	{ name: 'leg-1', src: leg1, step: 3 },
+	{ name: 'leg-2', src: leg2, step: 4 },
+	{ name: 'arm-1', src: arm1, step: 5 },
+	{ name: 'arm-2', src: arm2, step: 6 },
+];
+const image = { alt: '', widths: [360, 540, 810, 1080], sizes: '(max-aspect-ratio: 1/1) 30vh, 46vh' };
+const twists = Array.from({ length: 21 }, (_, i) => 522 + i * 13);
+---
+
+<section class="game" data-game data-words={JSON.stringify(words)} aria-labelledby="game-title">
+	<canvas class="blots" data-game-blots aria-hidden="true"></canvas>
+
+	<div class="play">
+		<h2 id="game-title" data-game-title data-type>La apuesta</h2>
+		<p class="hint" data-game-hint data-type></p>
+		<div class="slots" data-game-slots role="img"></div>
+		<div class="keys" role="group" aria-label="Letras">
+			{alphabet.map((letter) => <button type="button" data-key={letter}>{letter}</button>)}
+		</div>
+		<div class="foot">
+			<p data-game-status data-type role="status"></p>
+			<button class="again" type="button" data-game-again hidden>Otra palabra</button>
+		</div>
+	</div>
+
+	<div class="scene" data-game-scene role="img">
+		<div class="gallows part" data-part="1">
+			<Image src={gallows} {...image} sizes="(max-aspect-ratio: 1/1) 45vh, 76vh" />
+		</div>
+		<div class="swing">
+			<div class="figure">
+				{
+					limbs.map(({ name, src, step }) => (
+						<div class:list={['part', name]} data-part={step}>
+							<Image src={src} {...image} />
+						</div>
+					))
+				}
+			</div>
+			<svg class="rope part" data-part="1" viewBox="130 150 1660 2050" aria-hidden="true">
+				<ellipse class="line" cx="1168" cy="812" rx="62" ry="25" transform="rotate(-14 1168 812)"></ellipse>
+				<ellipse class="fibre" cx="1168" cy="812" rx="62" ry="25" transform="rotate(-14 1168 812)"></ellipse>
+				<ellipse class="twist" cx="1168" cy="812" rx="62" ry="25" transform="rotate(-14 1168 812)"></ellipse>
+				<path class="line" d="M1200 505V796"></path>
+				<path class="fibre" d="M1200 505V796"></path>
+				<path class="strand" d={twists.map((y) => `M1193 ${y + 5}L1207 ${y - 5}`).join('')}></path>
+				<path class="line" d="M1187 742h26M1187 757h26M1187 772h26"></path>
+				<path class="fibre" d="M1187 742h26M1187 757h26M1187 772h26"></path>
+			</svg>
+			<div class="figure">
+				<div class="part head" data-part="7">
+					<Image src={head} {...image} />
+				</div>
+			</div>
+		</div>
+		<svg class="rope part" data-part="1" viewBox="130 150 1660 2050" aria-hidden="true">
+			<path class="line" d="M1191 342V528M1210 346V530"></path>
+			<path class="fibre" d="M1191 342V528M1210 346V530"></path>
+			<path class="twist" d="M1191 342V528M1210 346V530"></path>
+		</svg>
+	</div>
+</section>
+
+<style>
+	.game {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+		gap: clamp(1.5rem, 4vw, 4rem);
+		align-items: center;
+		min-height: 100svh;
+		padding: clamp(1.5rem, 5svh, 4rem) var(--gutter);
+		background: var(--paper-grain), var(--paper);
+	}
+
+	.blots {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		mix-blend-mode: multiply;
+		pointer-events: none;
+	}
+
+	.play {
+		display: grid;
+		gap: clamp(1.25rem, 3.6svh, 2.25rem);
+		max-width: 44rem;
+	}
+
+	h2 {
+		font-size: clamp(2.5rem, min(6vw, 10svh), 5.5rem);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.035em;
+	}
+
+	.hint {
+		min-height: 2.6em;
+		max-width: 26em;
+		font-size: clamp(1.2rem, min(2.1vw, 3.6svh), 1.875rem);
+		line-height: 1.3;
+		text-wrap: balance;
+	}
+
+	/* Casillas de la palabra */
+	.slots {
+		--gap: clamp(0.25rem, 0.6vw, 0.5rem);
+		display: grid;
+		grid-template-columns: repeat(var(--count, 6), minmax(0, 3.75rem));
+		gap: var(--gap);
+	}
+
+	.slots :global(span) {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 1 / 1.15;
+		border: 2px solid var(--ink);
+		border-bottom-width: 5px;
+		background: rgb(241 239 232 / 0.55);
+		font-size: clamp(1.25rem, 3vw, 2.25rem);
+		font-weight: 800;
+		line-height: 1;
+	}
+
+	.slots :global(.missed) {
+		color: var(--blood);
+	}
+
+	.keys {
+		display: grid;
+		grid-template-columns: repeat(9, minmax(0, 1fr));
+		gap: 0.375rem;
+		max-width: 34rem;
+	}
+
+	button {
+		font: inherit;
+		color: var(--ink);
+		background: none;
+		border: 0;
+		cursor: pointer;
+	}
+
+	button:focus-visible {
+		outline: 3px solid var(--blood);
+		outline-offset: 2px;
+	}
+
+	.keys button {
+		min-height: 2.75rem;
+		padding: 0;
+		background: rgb(241 239 232 / 0.7);
+		font-size: 1.25rem;
+		font-weight: 500;
+		line-height: 1;
+		transition:
+			background-color 0.2s,
+			color 0.2s;
+	}
+
+	.keys button:hover:enabled,
+	.keys button.hit {
+		background: var(--ink);
+		color: var(--paper);
+	}
+
+	.keys button:disabled {
+		cursor: default;
+	}
+
+	.keys button:disabled:not(.hit) {
+		background: none;
+		color: rgb(11 11 10 / 0.45);
+	}
+
+	.keys button.miss:disabled {
+		color: var(--blood);
+		text-decoration: line-through;
+		text-decoration-thickness: 2px;
+	}
+
+	.foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem 1.5rem;
+		min-height: 3.5rem;
+	}
+
+	.foot p {
+		max-width: 24em;
+		line-height: 1.4;
+	}
+
+	.again {
+		padding: 0.7em 1.4em 0.8em;
+		background: var(--ink);
+		color: var(--paper);
+	}
+
+	.again:hover {
+		background: var(--blood);
+	}
+
+	.again[hidden] {
+		display: none;
+	}
+
+	/*
+	 * Escena: 1660 × 2050 unidades de la lámina de la horca, desde (130, 150).
+	 * Las piezas del cuerpo comparten lienzo con la figura completa, así que
+	 * encajan entre sí sin ajustar nada una por una.
+	 */
+	.scene {
+		position: relative;
+		justify-self: center;
+		width: min(100%, 88svh * 1660 / 2050);
+		aspect-ratio: 1660 / 2050;
+	}
+
+	.scene :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.gallows {
+		position: absolute;
+		left: calc(-130 / 1660 * 100%);
+		top: calc(-150 / 2050 * 100%);
+		width: calc(1728 / 1660 * 100%);
+	}
+
+	.swing {
+		position: absolute;
+		inset: 0;
+		transform-origin: calc(1070 / 1660 * 100%) calc(370 / 2050 * 100%); /* nudo en la viga */
+	}
+
+	.figure {
+		position: absolute;
+		left: calc(599 / 1660 * 100%);
+		top: calc(295 / 2050 * 100%);
+		width: calc(1071.4 / 1660 * 100%);
+		aspect-ratio: 3 / 4;
+	}
+
+	.figure .part {
+		position: absolute;
+		inset: 0;
+	}
+
+	.part {
+		opacity: 0;
+		transition: opacity 0.35s;
+	}
+
+	.part:global(.on) {
+		opacity: 1;
+		transition: opacity 1.4s ease-out;
+	}
+
+	.rope {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		fill: none;
+	}
+
+	.rope .line {
+		stroke: #17120d;
+		stroke-width: 22;
+	}
+
+	.rope .fibre {
+		stroke: #a78f69;
+		stroke-width: 14;
+	}
+
+	.rope .twist {
+		stroke: #3a2d1e;
+		stroke-width: 14;
+		stroke-dasharray: 3 10;
+	}
+
+	.rope .strand {
+		stroke: #3a2d1e;
+		stroke-width: 3;
+	}
+
+	/* Articulaciones, en % del lienzo de la figura */
+	.head {
+		transform-origin: 42% 25%;
+	}
+	.arm-1 {
+		transform-origin: 34% 32%;
+	}
+	.arm-2 {
+		transform-origin: 58% 19%;
+	}
+	.leg-1 {
+		transform-origin: 43% 56%;
+	}
+	.leg-2 {
+		transform-origin: 57% 58%;
+	}
+
+	/* Al perder, el cuerpo se balancea y cada miembro lo sigue a su ritmo */
+	@media (prefers-reduced-motion: no-preference) {
+		.game[data-result='lost'] :is(.swing, .head, .arm-1, .arm-2, .leg-1, .leg-2) {
+			animation: sway var(--pace) 0.9s infinite;
+			will-change: transform;
+		}
+	}
+
+	.swing {
+		--sway: 3.4deg;
+		--pace: 5.2s;
+	}
+	.head {
+		--sway: -3.5deg;
+		--pace: 4.1s;
+	}
+	.arm-1 {
+		--sway: 5deg;
+		--pace: 3.7s;
+	}
+	.arm-2 {
+		--sway: -4.5deg;
+		--pace: 4.6s;
+	}
+	.leg-1 {
+		--sway: 3.5deg;
+		--pace: 3.3s;
+	}
+	.leg-2 {
+		--sway: -3.5deg;
+		--pace: 3.9s;
+	}
+
+	@keyframes sway {
+		0% {
+			transform: rotate(0);
+			animation-timing-function: ease-out;
+		}
+		25% {
+			transform: rotate(var(--sway));
+			animation-timing-function: ease-in-out;
+		}
+		75% {
+			transform: rotate(calc(var(--sway) * -1));
+			animation-timing-function: ease-in;
+		}
+		100% {
+			transform: rotate(0);
+		}
+	}
+
+	@media (max-aspect-ratio: 1 / 1) {
+		.game {
+			grid-template-columns: minmax(0, 1fr);
+			align-content: center;
+			gap: 0.75rem;
+			padding-block: 1rem;
+		}
+
+		.scene {
+			order: -1;
+			width: min(80%, 32svh * 1660 / 2050);
+		}
+
+		.play {
+			gap: 0.875rem;
+		}
+
+		h2 {
+			font-size: clamp(1.75rem, 4.6svh, 3.5rem);
+		}
+
+		.hint {
+			font-size: clamp(1.0625rem, 2.4svh, 1.75rem);
+		}
+
+		.slots :global(span) {
+			aspect-ratio: 1;
+		}
+
+		.keys button {
+			min-height: clamp(2.25rem, 5svh, 3.5rem);
+		}
+
+		.keys {
+			grid-template-columns: repeat(7, minmax(0, 1fr));
+		}
+	}
+</style>
+
+<script>
+	import { startHangman } from '../../scripts/hangman';
+	import { startInk } from '../../scripts/ink';
+
+	const game = document.querySelector<HTMLElement>('[data-game]');
+	const blots = document.querySelector<HTMLCanvasElement>('[data-game-blots]');
+	if (game) startHangman(game);
+	if (blots) {
+		// Mismo papel manchado que la segunda sección, con la tinta en los márgenes
+		startInk(blots, {
+			wide: [
+				{ x: 0.97, y: 0.93, size: 0.2, red: 0.3, at: 0.2 },
+				{ x: 0.52, y: 0.05, size: 0.14, red: 0.5, at: 1.1 },
+				{ x: 0.02, y: 0.98, size: 0.13, red: 1, at: 2 },
+				{ x: 0.95, y: 0.1, size: 0.1, red: 0, at: 2.8 },
+				{ x: 0.5, y: 0.95, size: 0.06, red: 0.6, at: 3.5 },
+			],
+			tall: [
+				{ x: 0.95, y: 0.06, size: 0.24, red: 0.35, at: 0.2 },
+				{ x: 0.04, y: 0.28, size: 0.17, red: 1, at: 1.1 },
+				{ x: 0.94, y: 0.98, size: 0.2, red: 0.3, at: 2 },
+			],
+		});
+	}
+</script>

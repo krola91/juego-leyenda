@@ -1,0 +1,75 @@
+---
+/*
+ * Tercera sección. Va dentro de la escena de Rasgadura (slot "after"), que mueve
+ * al demonio a la izquierda y controla cuándo empieza a escribirse el texto:
+ * `--telling` lo muestra y `--tell` va de 0 a 1 mientras dura su tramo de scroll.
+ */
+const lines = [
+	'Cuenta la leyenda que si el demonio se da cuenta de tu presencia, va a apostar para que tu alma nunca encuentre la salida.',
+	'Él pone sobre el agua lo que más echas de menos. Si no ves tu reflejo, el agua te llevará lo más lejos.',
+	'Si ganas, despiertas. Si pierdes, también. Pero quien abre los ojos en tu cama ya no eres tú.',
+];
+---
+
+<section class="legend" data-legend>
+	{lines.map((line) => <p data-type>{line}</p>)}
+</section>
+
+<style>
+	.legend {
+		position: absolute;
+		inset: 0 var(--gutter) 0 50%;
+		display: grid;
+		align-content: center;
+		gap: clamp(1.25rem, 4svh, 2.5rem);
+		color: var(--paper);
+		visibility: var(--telling, visible);
+		opacity: clamp(0, var(--tell, 1) * 8, 1);
+	}
+
+	p {
+		max-width: 29em;
+		font-size: clamp(1.0625rem, min(1.75vw, 3svh), 1.625rem);
+		line-height: 1.5;
+		text-wrap: balance;
+	}
+
+	p:first-child {
+		max-width: 15em;
+		font-size: clamp(1.4rem, min(3.4vw, 6svh), 3.25rem);
+		line-height: 1.22;
+		letter-spacing: -0.015em;
+		text-wrap: balance;
+	}
+
+	/* En vertical no caben lado a lado: el demonio sube y el texto va debajo */
+	@media (max-aspect-ratio: 1 / 1) {
+		.legend {
+			inset: 47svh var(--gutter) 0;
+			align-content: start;
+			gap: 2.2svh;
+		}
+
+		p {
+			font-size: clamp(1rem, 2.1svh, 1.5rem);
+		}
+
+		p:first-child {
+			max-width: 20em;
+			font-size: clamp(1.3rem, 3svh, 2.5rem);
+		}
+	}
+</style>
+
+<script>
+	import { typeInOrder } from '../../scripts/typewriter';
+
+	const legend = document.querySelector<HTMLElement>('[data-legend]');
+	if (legend) {
+		typeInOrder(legend.querySelectorAll('p'), {
+			pace: 24,
+			// Si ya se ha bajado hasta la lluvia de tinta, que termine enseguida
+			hurry: () => Number(getComputedStyle(legend).getPropertyValue('--tell') || 0) >= 1,
+		});
+	}
+</script>

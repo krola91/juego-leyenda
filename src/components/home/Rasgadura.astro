@@ -1,0 +1,190 @@
+---
+/*
+ * Transición: la página que reciba en el slot se queda fija al llegar a su
+ * final, se rasga por el centro y deja ver al demonio que hay detrás. Después el
+ * demonio se aparta a la izquierda y deja sitio al slot "after".
+ * Sin JavaScript o con movimiento reducido se ve directamente el resultado final.
+ */
+import { Image } from 'astro:assets';
+import demon from '../../assets/images/demon1.jpeg';
+---
+
+<div class="rip" data-rip>
+	<div class="page" data-rip-page>
+		<slot />
+	</div>
+	<div class="stage" data-rip-stage>
+		<div class="hole" data-rip-hole>
+			<canvas class="smoke" data-smoke aria-hidden="true"></canvas>
+			<div class="shadow"></div>
+			<div class="demon">
+				<Image
+					src={demon}
+					alt="Máscara de un demonio japonés con cuernos y ojos rojos, envuelta en humo ante un sol rojo"
+					widths={[540, 810, 1080, 1512]}
+					sizes="min(108vw, 61vh)"
+					quality={82}
+					loading="eager"
+					fetchpriority="low"
+				/>
+			</div>
+			<div class="gloom" data-rip-gloom></div>
+			<slot name="after" />
+		</div>
+		<svg class="edge" aria-hidden="true">
+			<path data-rip-shade></path>
+			<path data-rip-fibre fill-rule="evenodd"></path>
+		</svg>
+	</div>
+	<div class="runway"></div>
+</div>
+
+<style>
+	.rip {
+		position: relative;
+		z-index: 1;
+	}
+
+	.stage {
+		position: relative;
+		height: 100svh;
+		overflow: hidden;
+	}
+
+	.hole {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		isolation: isolate;
+		background: var(--night);
+	}
+
+	/*
+	 * --arrive: 0 lejos, 1 en primer plano. --aside: 0 centrado, 1 apartado.
+	 * Los bordes de la lámina se disuelven para que no se note el recuadro.
+	 */
+	.demon,
+	.shadow {
+		--to-x: -24vw;
+		--to-y: 0svh;
+		--to-scale: 1;
+		--width: min(108vw, 108svh * 9 / 16);
+		position: absolute;
+		left: calc(50% - var(--width) / 2);
+		top: calc(50% - var(--width) * 8 / 9);
+		width: var(--width);
+		transform: translate(
+				calc(var(--to-x) * var(--aside, 1)),
+				calc(var(--to-y) * var(--aside, 1))
+			)
+			scale(
+				calc((0.74 + 0.26 * var(--arrive, 1)) * (1 - (1 - var(--to-scale)) * var(--aside, 1)))
+			);
+	}
+
+	/* Oscuridad tras la cabeza: el humo la rodea en vez de verse a través del pelo */
+	.shadow {
+		aspect-ratio: 9 / 16;
+		background: radial-gradient(closest-side, var(--night) 55%, transparent);
+	}
+
+	.demon {
+		mask-image:
+			linear-gradient(90deg, transparent, rgb(0 0 0 / 0.5) 5%, #000 13%, #000 87%, rgb(0 0 0 / 0.5) 95%, transparent),
+			linear-gradient(transparent, rgb(0 0 0 / 0.5) 4%, #000 10%, #000 88%, rgb(0 0 0 / 0.5) 95%, transparent);
+		mask-composite: intersect;
+		mix-blend-mode: lighten; /* nada queda más oscuro que el fondo */
+	}
+
+	.demon :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.smoke {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.gloom {
+		position: absolute;
+		inset: 0;
+		background: var(--night);
+		opacity: 0;
+	}
+
+	.edge {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+
+	.edge [data-rip-shade] {
+		fill: none;
+		stroke: rgb(11 11 10 / 0.09);
+		stroke-width: 9;
+		stroke-linejoin: round;
+	}
+
+	.edge [data-rip-fibre] {
+		fill: var(--paper-fibre);
+	}
+
+	.runway {
+		display: none;
+	}
+
+	/* Con la animación activa, página y demonio quedan fijos uno sobre otro */
+	.rip[data-live] .page {
+		position: sticky;
+		top: calc(100svh - var(--page-height, 100svh));
+	}
+
+	.rip[data-live] .stage {
+		position: sticky;
+		top: 0;
+		margin-top: -100svh;
+		pointer-events: none; /* el papel de debajo sigue siendo seleccionable */
+	}
+
+	.rip[data-live] .hole {
+		visibility: hidden;
+		pointer-events: auto;
+	}
+
+	.rip[data-live] .demon,
+	.rip[data-live] .shadow,
+	.rip[data-live] .gloom {
+		will-change: transform, opacity;
+	}
+
+	.rip[data-live] .runway {
+		display: block;
+		height: 760svh; /* los últimos 300 son para que Derrame lo cubra de tinta */
+	}
+
+	@media (max-aspect-ratio: 1 / 1) {
+		.demon,
+		.shadow {
+			--to-x: 0vw;
+			--to-y: -26svh;
+			--to-scale: 0.54;
+		}
+	}
+</style>
+
+<script>
+	import { startRip } from '../../scripts/rip';
+	import { startSmoke } from '../../scripts/smoke';
+
+	const rip = document.querySelector<HTMLElement>('[data-rip]');
+	if (rip && !matchMedia('(prefers-reduced-motion: reduce)').matches) startRip(rip);
+
+	const smoke = document.querySelector<HTMLCanvasElement>('[data-smoke]');
+	if (smoke) startSmoke(smoke);
+</script>

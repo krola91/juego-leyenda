@@ -1,0 +1,288 @@
+---
+import { Image } from 'astro:assets';
+import sky from '../../assets/images/Gemini_Generated_Image_6c57c8bf73e22114.jpeg';
+import mountains from '../../assets/images/Gemini_Generated_Image_180be3d1125a7e09.png';
+import trees from '../../assets/images/hero/arboles-medios.png';
+import ground from '../../assets/images/Gemini_Generated_Image_ef77a709253485f3.png';
+import figures from '../../assets/images/Gemini_Generated_Image_fd9e9ebc93359b5d.png';
+import front from '../../assets/images/Gemini_Generated_Image_d07ffe9029d4476c.png';
+
+/*
+ * Cada capa es un plano a `depth` px por detrás de la pantalla. El CSS la
+ * agranda lo justo para compensar la perspectiva, así que en reposo todas
+ * encajan como en la ilustración original.
+ */
+const layers = [
+	{ name: 'sky', src: sky, depth: 1700 },
+	{ name: 'mountains', src: mountains, depth: 1150 },
+	{ name: 'trees', src: trees, depth: 640 },
+	{ name: 'ground', src: ground, depth: 460 },
+	{ name: 'figures', src: figures, depth: 400 },
+	{ name: 'front-left', src: front, depth: 0 },
+	{ name: 'front-right', src: front, depth: 0 },
+];
+
+const widths = [960, 1440, 1920, 2688];
+const sizes = '(max-width: 700px) 150vh, max(114vw, 203vh)';
+---
+
+<section class="hero" data-hero>
+	<div class="track">
+		<div class="stage">
+			<div class="scene" data-scene>
+				{
+					layers.map(({ name, src, depth }) => (
+						<div class:list={['layer', name]} style={`--depth:${depth}`}>
+							<Image
+								src={src}
+								alt=""
+								widths={widths}
+								sizes={sizes}
+								quality={80}
+								loading="eager"
+								decoding="async"
+								fetchpriority={name === 'sky' ? 'high' : 'auto'}
+								draggable="false"
+							/>
+						</div>
+					))
+				}
+				<div class="layer mist" style="--depth:900"></div>
+				<div class="title" style="--depth:850">
+					<h1 data-type>Agua negra</h1>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero {
+		--perspective: 1000;
+		position: relative;
+		background: var(--ink);
+	}
+
+	.track {
+		height: 230svh;
+	}
+
+	.stage {
+		position: sticky;
+		top: 0;
+		height: 100svh;
+		overflow: hidden;
+		background: var(--ink);
+		perspective: calc(var(--perspective) * 1px);
+		perspective-origin: 50% 50%;
+	}
+
+	/* La cámara orbita alrededor de las figuras, no del borde de la pantalla. */
+	.scene {
+		position: absolute;
+		inset: 0;
+		transform-style: preserve-3d;
+		transform-origin: 50% 50% -400px;
+		will-change: transform;
+	}
+
+	.layer {
+		position: absolute;
+		/* Margen extra: oculta los bordes de la acuarela y deja sitio al movimiento */
+		inset: -7%;
+		pointer-events: none;
+		transform: translateZ(calc(var(--depth) * -1px))
+			scale(calc((var(--perspective) + var(--depth)) / var(--perspective)));
+	}
+
+	.layer :global(img) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		user-select: none;
+	}
+
+	.mountains :global(img) {
+		filter: brightness(0.5);
+	}
+
+	.trees :global(img) {
+		filter: brightness(0.8);
+	}
+
+	.front-left {
+		clip-path: inset(0 50% 0 0);
+	}
+
+	.front-right {
+		clip-path: inset(0 0 0 50%);
+	}
+
+	.mist {
+		background: radial-gradient(60% 13% at 50% 50%, rgb(126 126 116 / 0.42), transparent);
+	}
+
+	/* El título vive dentro de la escena, entre las montañas y los árboles. */
+	.title {
+		--fit: calc((var(--perspective) + var(--depth)) / var(--perspective));
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		font-size: calc(clamp(3.2rem, min(14.5vw, 27svh), 17rem) * var(--fit));
+		color: var(--paper);
+		transform: translateZ(calc(var(--depth) * -1px))
+			translate(-50%, calc(-50% + var(--rise) * var(--fit)));
+		--rise: -13svh;
+	}
+
+	.title h1 {
+		font-size: 1em;
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.035em;
+		white-space: nowrap;
+	}
+
+	/* Cada letra tiembla por su cuenta, como con frío */
+	.title h1 :global(.char) {
+		display: inline-block;
+		animation: shiver calc(0.31s + var(--n) * 0.013s) calc(var(--n) * -0.17s) linear infinite;
+	}
+
+	.title h1 :global(.char.now) {
+		box-shadow: none;
+	}
+
+	@keyframes shiver {
+		0%,
+		100% {
+			transform: translate(0, 0) rotate(0);
+		}
+		17% {
+			transform: translate(-0.011em, 0.007em) rotate(-0.9deg);
+		}
+		34% {
+			transform: translate(0.009em, -0.01em) rotate(0.7deg);
+		}
+		52% {
+			transform: translate(-0.006em, -0.008em) rotate(1.1deg);
+		}
+		69% {
+			transform: translate(0.012em, 0.006em) rotate(-0.6deg);
+		}
+		85% {
+			transform: translate(-0.008em, 0.01em) rotate(0.5deg);
+		}
+	}
+
+	/* En vertical el encuadre es estrecho: los árboles se acercan a cada lado. */
+	@media (max-aspect-ratio: 1 / 1) {
+		.front-left,
+		.front-right {
+			clip-path: none;
+			transform: scale(0.6);
+		}
+
+		.front-left {
+			transform-origin: 0 100%;
+		}
+
+		.front-right {
+			transform-origin: 100% 100%;
+		}
+
+		.front-left :global(img) {
+			object-position: 0 50%;
+		}
+
+		.front-right :global(img) {
+			object-position: 100% 50%;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.track {
+			height: 170svh;
+		}
+	}
+</style>
+
+<script>
+	import { typeInOrder } from '../../scripts/typewriter';
+
+	const hero = document.querySelector<HTMLElement>('[data-hero]');
+	const scene = hero?.querySelector<HTMLElement>('[data-scene]');
+	const track = hero?.querySelector<HTMLElement>('.track');
+	const title = hero?.querySelector<HTMLElement>('h1');
+
+	// Con la tipografía ya cargada, para que no salte a mitad de palabra
+	if (title) document.fonts.ready.then(() => typeInOrder([title], { pace: 170 }));
+
+	if (scene && track && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		const DOLLY = 330; // px que avanza la cámara al hacer scroll
+		const SHIFT = { x: 34, y: 16 }; // desplazamiento máximo con el ratón (px)
+		const TILT = { x: 1.3, y: 2.6 }; // giro máximo con el ratón (grados)
+
+		const target = { x: 0, y: 0, z: 0 };
+		const camera = { x: 0, y: 0, z: -90 }; // arranca un poco atrás y se asienta
+		let frame = 0;
+		let last = 0;
+
+		const render = (now: number) => {
+			const dt = Math.min(now - last, 50);
+			last = now;
+			const ease = 1 - Math.exp(-dt / 190);
+			const easeScroll = 1 - Math.exp(-dt / 110);
+
+			camera.x += (target.x - camera.x) * ease;
+			camera.y += (target.y - camera.y) * ease;
+			camera.z += (target.z - camera.z) * easeScroll;
+
+			scene.style.transform =
+				`translate3d(${-camera.x * SHIFT.x}px, ${-camera.y * SHIFT.y}px, ${camera.z}px) ` +
+				`rotateX(${-camera.y * TILT.x}deg) rotateY(${camera.x * TILT.y}deg)`;
+
+			const moving =
+				Math.abs(target.x - camera.x) > 0.0005 ||
+				Math.abs(target.y - camera.y) > 0.0005 ||
+				Math.abs(target.z - camera.z) > 0.05;
+			frame = moving ? requestAnimationFrame(render) : 0;
+		};
+
+		const wake = () => {
+			if (frame) return;
+			last = performance.now();
+			frame = requestAnimationFrame(render);
+		};
+
+		const onScroll = () => {
+			const distance = track.offsetHeight - innerHeight;
+			const progress = Math.min(Math.max(scrollY / distance, 0), 1);
+			target.z = progress * DOLLY;
+			wake();
+		};
+
+		addEventListener('scroll', onScroll, { passive: true });
+		addEventListener('resize', onScroll);
+
+		if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+			addEventListener(
+				'pointermove',
+				(event) => {
+					target.x = (event.clientX / innerWidth) * 2 - 1;
+					target.y = (event.clientY / innerHeight) * 2 - 1;
+					wake();
+				},
+				{ passive: true },
+			);
+			document.documentElement.addEventListener('pointerleave', () => {
+				target.x = 0;
+				target.y = 0;
+				wake();
+			});
+		}
+
+		onScroll();
+	}
+</script>
